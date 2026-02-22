@@ -1,0 +1,110 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} — LinuxStore{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px;">
+    <a href="{% url 'home' %}" class="btn btn-outline" style="margin-bottom:24px;">← Orqaga</a>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start;">
+        <!-- RASM -->
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:40px; text-align:center;">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width:100%; max-height:350px; object-fit:contain;">
+            {% else %}
+                <span style="font-size:120px;">💻</span>
+            {% endif %}
+        </div>
+
+        <!-- MA'LUMOT -->
+        <div>
+            {% if product.is_new %}
+                <span class="product-badge new" style="position:static; margin-bottom:12px; display:inline-block;">Yangi</span>
+            {% endif %}
+
+            <h1 style="font-size:28px; font-weight:700; margin-bottom:12px;">{{ product.name }}</h1>
+
+            <p style="font-family:'JetBrains Mono',monospace; color:var(--text-dim); font-size:14px; margin-bottom:24px;">
+                {{ product.specs }}
+            </p>
+
+            {% if product.description %}
+                <p style="color:var(--text-dim); line-height:1.7; margin-bottom:24px;">{{ product.description }}</p>
+            {% endif %}
+
+            <div style="margin-bottom:24px;">
+                <span style="font-size:32px; font-weight:800; color:var(--accent);">{{ product.price|floatformat:0 }} so'm</span>
+                {% if product.old_price %}
+                    <span class="old-price" style="font-size:18px; margin-left:12px;">{{ product.old_price|floatformat:0 }} so'm</span>
+                    <span style="background:var(--danger); color:#fff; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:600; margin-left:8px;">
+                        -{{ product.discount_percent }}%
+                    </span>
+                {% endif %}
+            </div>
+
+            <div style="display:flex; gap:12px;">
+                <button class="btn btn-primary" onclick="addToCart({{ product.id }})" id="addBtn">🛒 Savatga qo'shish</button>
+            </div>
+
+            <div style="margin-top:24px; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:12px;">
+                <div style="font-size:13px; color:var(--text-dim); display:flex; flex-direction:column; gap:8px;">
+                    <span>✅ {{ product.in_stock|yesno:"Mavjud,Mavjud emas" }}</span>
+                    <span>🚚 O'zbekiston bo'ylab yetkazib berish</span>
+                    <span>💳 Plastik karta orqali to'lov</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- O'XSHASH MAHSULOTLAR -->
+    {% if related %}
+    <h2 style="font-size:22px; font-weight:700; margin:48px 0 24px;">O'xshash mahsulotlar</h2>
+    <div class="products-grid">
+        {% for p in related %}
+        <div class="product-card">
+            <a href="{% url 'product_detail' p.slug %}">
+                <div class="product-img">
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}" alt="{{ p.name }}">
+                    {% else %}
+                        <span style="font-size:64px;">💻</span>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="product-info">
+                <div class="product-name">{{ p.name }}</div>
+                <div class="product-specs">{{ p.specs }}</div>
+                <div class="product-bottom">
+                    <span class="product-price">{{ p.price|floatformat:0 }} so'm</span>
+                    <button class="add-btn" onclick="addToCart({{ p.id }})">+</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(productId) {
+    fetch(`/cart/add/${productId}/`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                const btn = document.getElementById('addBtn');
+                if (btn && productId === {{ product.id }}) {
+                    btn.innerHTML = '✓ Qo\'shildi';
+                    btn.style.opacity = '0.7';
+                    setTimeout(() => {
+                        btn.innerHTML = '🛒 Savatga qo\'shish';
+                        btn.style.opacity = '1';
+                    }, 1500);
+                }
+                location.reload();
+            }
+        });
+}
+</script>
+{% endblock %}

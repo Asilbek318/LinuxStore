@@ -1,0 +1,70 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Savatcha — LinuxStore{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px; max-width:800px;">
+    <h1 style="font-size:24px; font-weight:700; margin-bottom:24px;">🛒 Savatcha</h1>
+
+    {% if items %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Mahsulot</th>
+                    <th>Narx</th>
+                    <th>Soni</th>
+                    <th>Jami</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <div class="cart-product">
+                            <div class="cart-thumb">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}">
+                                {% else %}
+                                    <span style="font-size:24px;">💻</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div style="font-weight:500; font-size:14px;">{{ item.product.name }}</div>
+                                <div style="font-size:12px; color:var(--text-dim);">{{ item.product.specs }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color:var(--text-dim);">{{ item.product.price|floatformat:0 }}</td>
+                    <td>
+                        <div class="qty-controls">
+                            <a href="{% url 'update_cart' item.product.id 'decrease' %}" class="qty-btn">−</a>
+                            <span style="font-weight:600; min-width:20px; text-align:center;">{{ item.quantity }}</span>
+                            <a href="{% url 'update_cart' item.product.id 'increase' %}" class="qty-btn">+</a>
+                            <a href="{% url 'update_cart' item.product.id 'remove' %}" class="qty-btn" style="margin-left:4px; color:var(--danger); border-color:var(--danger);">✕</a>
+                        </div>
+                    </td>
+                    <td style="font-weight:600; color:var(--accent);">{{ item.subtotal|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:24px 0; border-top:1px solid var(--border); margin-top:16px;">
+            <span style="font-size:20px; font-weight:700;">Jami:</span>
+            <span style="font-size:24px; font-weight:800; color:var(--accent);">{{ total|floatformat:0 }} so'm</span>
+        </div>
+
+        <div style="display:flex; gap:12px; justify-content:flex-end;">
+            <a href="{% url 'home' %}" class="btn btn-outline">← Davom etish</a>
+            <a href="{% url 'checkout' %}" class="btn btn-primary">💳 To'lovga o'tish</a>
+        </div>
+
+    {% else %}
+        <div style="text-align:center; padding:60px 0; color:var(--text-dim);">
+            <p style="font-size:64px; margin-bottom:16px;">🛒</p>
+            <p style="font-size:18px; margin-bottom:24px;">Savat bo'sh</p>
+            <a href="{% url 'home' %}" class="btn btn-primary">🛍 Xarid qilish</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
